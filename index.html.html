@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LautKito — Portal Masyarakat Pesisir & Tropis Indonesia</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --ocean: #0a4d68;
+  --sea: #088395;
+  --sky: #05bfdb;
+  --foam: #00ffca;
+  --sand: #f5e6c8;
+  --coral: #ff6b35;
+  --sun: #ffd166;
+  --mangrove: #2d6a4f;
+  --leaf: #52b788;
+  --dusk: #0d1b2a;
+  --muted: #556b82;
+  --card-bg: rgba(10,77,104,0.28);
+  --border: rgba(0,255,202,0.15);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--dusk);color:#daeaf4;min-height:100vh;overflow-x:hidden}
+
+/* BG */
+#bg{position:fixed;inset:0;z-index:0;background:linear-gradient(170deg,#071523 0%,#0a2d45 45%,#0a4d68 100%);overflow:hidden}
+.stars{position:absolute;inset:0;background-image:radial-gradient(1px 1px at 8% 12%,rgba(255,255,255,.55) 0%,transparent 100%),radial-gradient(1px 1px at 18% 28%,rgba(255,255,255,.3) 0%,transparent 100%),radial-gradient(1.5px 1.5px at 30% 7%,rgba(255,255,255,.65) 0%,transparent 100%),radial-gradient(1px 1px at 45% 19%,rgba(255,255,255,.4) 0%,transparent 100%),radial-gradient(1px 1px at 57% 4%,rgba(255,255,255,.5) 0%,transparent 100%),radial-gradient(1.5px 1.5px at 68% 14%,rgba(255,255,255,.55) 0%,transparent 100%),radial-gradient(1px 1px at 78% 23%,rgba(255,255,255,.35) 0%,transparent 100%),radial-gradient(1px 1px at 88% 9%,rgba(255,255,255,.6) 0%,transparent 100%),radial-gradient(1px 1px at 93% 31%,rgba(255,255,255,.3) 0%,transparent 100%),radial-gradient(1px 1px at 22% 42%,rgba(255,255,255,.25) 0%,transparent 100%);animation:twinkle 6s ease-in-out infinite alternate}
+@keyframes twinkle{from{opacity:.7}to{opacity:1}}
+.wave-wrap{position:absolute;bottom:0;left:0;width:100%;height:160px}
+.wave-svg{width:200%;height:100%;animation:waveSweep 10s linear infinite}
+.wave-svg.w2{animation-delay:-4s;opacity:.55;animation-duration:14s}
+.wave-svg.w3{animation-delay:-8s;opacity:.3;animation-duration:18s}
+@keyframes waveSweep{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* LAYOUT */
+#app{position:relative;z-index:1;max-width:1140px;margin:0 auto;padding:0 18px 100px}
+
+/* HEADER */
+header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;padding:26px 0 18px;border-bottom:1px solid var(--border)}
+.logo{display:flex;align-items:center;gap:13px}
+.logo-mark{width:48px;height:48px;background:linear-gradient(135deg,var(--sea) 0%,var(--foam) 100%);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;animation:floatY 4s ease-in-out infinite}
+@keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.logo-name{font-family:'Playfair Display',serif;font-size:1.85rem;font-weight:900;letter-spacing:-.5px;background:linear-gradient(100deg,var(--foam) 0%,var(--sky) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1}
+.logo-tagline{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin-top:3px}
+.header-right{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.live-badge{display:inline-flex;align-items:center;gap:7px;background:rgba(0,255,202,.1);border:1px solid rgba(0,255,202,.28);color:var(--foam);padding:5px 13px;border-radius:20px;font-size:.72rem;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.pulse{width:7px;height:7px;background:var(--foam);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(.7)}}
+#clock{font-size:.78rem;color:var(--muted);text-align:right}
+
+/* NAV */
+.nav-tabs{display:flex;gap:6px;margin-top:22px;border-bottom:1px solid rgba(0,255,202,.1);overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.nav-tabs::-webkit-scrollbar{display:none}
+.tab{padding:9px 18px;font-size:.8rem;font-weight:600;color:var(--muted);white-space:nowrap;cursor:pointer;border-radius:10px 10px 0 0;border:1px solid transparent;border-bottom:none;transition:all .2s;user-select:none}
+.tab:hover{color:var(--sky)}
+.tab.active{color:var(--foam);background:rgba(8,131,149,.22);border-color:rgba(0,255,202,.15)}
+
+/* SECTIONS */
+.section{display:none}
+.section.visible{display:block}
+
+/* SECTION TITLE */
+.sec-title{font-family:'Playfair Display',serif;font-size:1.45rem;font-weight:700;color:#fff;margin:36px 0 16px;display:flex;align-items:center;gap:12px}
+.sec-title::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(0,255,202,.25),transparent)}
+
+/* HERO */
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:28px}
+.weather-card{background:linear-gradient(135deg,rgba(8,131,149,.28) 0%,rgba(10,77,104,.45) 100%);border:1px solid rgba(0,255,202,.2);border-radius:24px;padding:30px;position:relative;overflow:hidden;animation:fadeUp .5s ease both}
+.weather-card::after{content:'☀️';position:absolute;right:20px;top:20px;font-size:68px;opacity:.18;animation:floatY 5s ease-in-out infinite}
+.w-zone{font-size:.7rem;letter-spacing:2px;text-transform:uppercase;color:var(--sky);margin-bottom:6px}
+.w-city{font-family:'Playfair Display',serif;font-size:1.35rem;font-weight:700;color:#fff}
+.w-coord{font-size:.72rem;color:var(--muted);margin-bottom:2px}
+.w-temp{font-family:'Playfair Display',serif;font-size:5rem;font-weight:900;color:var(--sun);line-height:1;margin:10px 0 4px}
+.w-desc{font-size:1rem;color:#aacfde;margin-bottom:22px}
+.w-metrics{display:flex;gap:18px;flex-wrap:wrap}
+.w-metric .label{font-size:.65rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}
+.w-metric .val{font-size:1.05rem;font-weight:700;color:var(--foam);margin-top:1px}
+.alert-card{background:linear-gradient(135deg,rgba(255,107,53,.15) 0%,rgba(10,77,104,.3) 100%);border:1px solid rgba(255,107,53,.3);border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:12px;animation:fadeUp .5s .1s ease both}
+.alert-head{font-size:.7rem;letter-spacing:2px;text-transform:uppercase;color:var(--coral);display:flex;align-items:center;gap:8px;font-weight:700}
+.alert-item{display:flex;align-items:flex-start;gap:12px;padding:11px 13px;background:rgba(255,107,53,.07);border-radius:12px;border-left:3px solid var(--coral)}
+.ai-ico{font-size:1.4rem;line-height:1;flex-shrink:0;margin-top:1px}
+.ai-title{font-size:.83rem;font-weight:700;color:#fff;margin-bottom:2px}
+.ai-desc{font-size:.76rem;color:#a8c4d4;line-height:1.45}
+
+/* CONDITIONS GRID */
+.cond-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.cond-card{background:var(--card-bg);border:1px solid var(--border);border-radius:20px;padding:20px;transition:transform .25s,box-shadow .25s,border-color .25s;animation:fadeUp .5s ease both}
+.cond-card:hover{transform:translateY(-4px);border-color:rgba(0,255,202,.32);box-shadow:0 14px 40px rgba(0,255,202,.1)}
+.cc-icon{font-size:1.9rem;margin-bottom:10px;display:block}
+.cc-cat{font-size:.63rem;text-transform:uppercase;letter-spacing:2px;color:var(--sky);margin-bottom:5px}
+.cc-title{font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;color:#fff;margin-bottom:8px;line-height:1.3}
+.cc-val{font-size:1.65rem;font-weight:700;color:var(--foam);line-height:1;margin-bottom:4px}
+.cc-desc{font-size:.75rem;color:#89acbe;line-height:1.45}
+.cc-tag{display:inline-block;margin-top:10px;padding:3px 11px;border-radius:10px;font-size:.68rem;font-weight:700}
+.tag-ok{background:rgba(82,183,136,.18);color:var(--leaf)}
+.tag-warn{background:rgba(255,209,102,.18);color:var(--sun)}
+.tag-bad{background:rgba(255,107,53,.18);color:var(--coral)}
+
+/* TIDE SECTION */
+.tide-wrap{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:8px}
+.tide-card{background:var(--card-bg);border:1px solid var(--border);border-radius:20px;padding:24px;animation:fadeUp .5s ease both}
+.tide-label{font-size:.72rem;text-transform:uppercase;letter-spacing:2px;color:var(--sky);font-weight:600;margin-bottom:4px}
+.tide-title{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:#fff;margin-bottom:16px}
+.tide-status-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.tide-now{font-size:2.2rem;font-weight:700;color:var(--foam);font-family:'Playfair Display',serif}
+.tide-badge{background:rgba(0,255,202,.12);color:var(--foam);padding:4px 14px;border-radius:20px;font-size:.78rem;font-weight:700}
+.tide-chart-wrap{height:180px;position:relative}
+.tide-times{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}
+.tt-item{text-align:center;background:rgba(8,131,149,.18);border-radius:10px;padding:8px 4px}
+.tt-lbl{font-size:.6rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:2px}
+.tt-time{font-size:.9rem;font-weight:700;color:var(--foam)}
+.tt-h{font-size:.72rem;color:#7ab8cc;margin-top:1px}
+
+/* 7-DAY FORECAST */
+.forecast-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.fc-item{flex:1;min-width:108px;background:var(--card-bg);border:1px solid var(--border);border-radius:16px;padding:16px 10px;text-align:center;transition:transform .2s,border-color .2s;cursor:pointer}
+.fc-item:hover{transform:scale(1.05);border-color:rgba(0,255,202,.3)}
+.fc-day{font-size:.68rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:7px}
+.fc-icon{font-size:1.85rem;margin-bottom:6px}
+.fc-temp{font-size:1.15rem;font-weight:700;color:var(--sun)}
+.fc-rain{font-size:.72rem;color:var(--sky);margin-top:4px}
+.fc-wave{font-size:.7rem;color:var(--foam);margin-top:2px}
+
+/* MAP SECTION */
+.map-wrap{display:grid;grid-template-columns:1.6fr 1fr;gap:18px;margin-top:8px}
+.map-container{background:var(--card-bg);border:1px solid var(--border);border-radius:20px;overflow:hidden;animation:fadeUp .5s ease both}
+.map-header{padding:16px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)}
+.map-title{font-size:.85rem;font-weight:700;color:#fff}
+.map-legend{display:flex;gap:12px;flex-wrap:wrap;padding:10px 20px;border-bottom:1px solid rgba(0,255,202,.05)}
+.leg-item{display:flex;align-items:center;gap:5px;font-size:.68rem;color:#89acbe}
+.leg-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+#seaMap{width:100%;height:340px;background:#071e2e;cursor:crosshair;display:block}
+.map-info{background:rgba(5,191,219,.08);border:1px solid rgba(5,191,219,.15);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:12px;animation:fadeUp .5s .1s ease both}
+.mi-title{font-size:.72rem;text-transform:uppercase;letter-spacing:2px;color:var(--sky);font-weight:600;margin-bottom:4px}
+.mi-name{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:#fff;margin-bottom:12px}
+.mi-stat{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(0,255,202,.07)}
+.mi-stat:last-child{border-bottom:none}
+.mi-key{font-size:.75rem;color:var(--muted)}
+.mi-val{font-size:.85rem;font-weight:700;color:var(--foam)}
+.mi-badge{padding:3px 10px;border-radius:10px;font-size:.7rem;font-weight:700}
+.map-tip{font-size:.73rem;color:#6a9aaa;text-align:center;padding:8px 20px 12px;line-height:1.5}
+
+/* CHATBOT */
+.chat-section{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:8px}
+.chat-wrap{background:#071e2e;border:1px solid rgba(0,255,202,.18);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;animation:fadeUp .5s ease both}
+.chat-header{background:linear-gradient(135deg,#0a4d68,#088395);padding:14px 18px;display:flex;align-items:center;gap:12px;border-bottom:1px solid rgba(0,255,202,.15)}
+.chat-ava{width:38px;height:38px;border-radius:50%;background:rgba(0,255,202,.2);border:1px solid rgba(0,255,202,.4);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.chat-hname{font-size:.88rem;font-weight:700;color:var(--foam)}
+.chat-hsub{font-size:.68rem;color:#7ab8cc;margin-top:1px}
+.chat-dot{width:7px;height:7px;background:var(--foam);border-radius:50%;margin-left:auto;animation:pulse 2s infinite;flex-shrink:0}
+.chat-messages{padding:14px;display:flex;flex-direction:column;gap:10px;height:320px;overflow-y:auto;flex:1}
+.chat-messages::-webkit-scrollbar{width:4px}
+.chat-messages::-webkit-scrollbar-thumb{background:rgba(0,255,202,.2);border-radius:4px}
+.cmsg{display:flex;gap:8px;align-items:flex-end}
+.cmsg.user{flex-direction:row-reverse}
+.cmsg-ava{width:26px;height:26px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px}
+.cmsg-ava.bot{background:rgba(0,255,202,.15);border:1px solid rgba(0,255,202,.3)}
+.cmsg-ava.usr{background:rgba(8,131,149,.3);border:1px solid rgba(5,191,219,.3)}
+.cmsg-bubble{max-width:82%;padding:9px 13px;border-radius:14px;font-size:13px;line-height:1.55}
+.cmsg.bot .cmsg-bubble{background:rgba(8,131,149,.25);border:1px solid rgba(0,255,202,.1);color:#c8dde8;border-bottom-left-radius:3px}
+.cmsg.user .cmsg-bubble{background:rgba(0,255,202,.15);border:1px solid rgba(0,255,202,.22);color:#e0f5f0;border-bottom-right-radius:3px}
+.typing-dots{display:flex;gap:4px;align-items:center}
+.typing-dots span{width:5px;height:5px;background:rgba(0,255,202,.5);border-radius:50%;animation:typedot 1.2s infinite}
+.typing-dots span:nth-child(2){animation-delay:.2s}
+.typing-dots span:nth-child(3){animation-delay:.4s}
+@keyframes typedot{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-4px);opacity:1}}
+.chat-chips{padding:0 14px 10px;display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:rgba(8,131,149,.2);border:1px solid rgba(0,255,202,.18);color:#7ab8cc;font-size:11.5px;padding:4px 10px;border-radius:99px;cursor:pointer;transition:all .2s;white-space:nowrap}
+.chip:hover{background:rgba(0,255,202,.15);color:var(--foam);border-color:rgba(0,255,202,.35)}
+.chat-input-row{padding:10px 14px;border-top:1px solid rgba(0,255,202,.1);display:flex;gap:8px;background:rgba(7,21,35,.4)}
+.chat-input{flex:1;background:rgba(10,77,104,.4);border:1px solid rgba(0,255,202,.18);border-radius:10px;padding:9px 13px;color:#daeaf4;font-size:13px;font-family:'DM Sans',sans-serif;outline:none;resize:none}
+.chat-input::placeholder{color:rgba(100,160,180,.5)}
+.chat-input:focus{border-color:rgba(0,255,202,.35)}
+.chat-send{width:38px;height:38px;border-radius:10px;background:rgba(0,255,202,.15);border:1px solid rgba(0,255,202,.3);color:var(--foam);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0;font-size:15px}
+.chat-send:hover{background:rgba(0,255,202,.25)}
+.chat-send:disabled{opacity:.4;cursor:not-allowed}
+.chat-info-panel{display:flex;flex-direction:column;gap:14px}
+.cip-card{background:var(--card-bg);border:1px solid var(--border);border-radius:16px;padding:18px;animation:fadeUp .5s ease both}
+.cip-lbl{font-size:.65rem;text-transform:uppercase;letter-spacing:2px;color:var(--sky);font-weight:600;margin-bottom:8px}
+.cip-title{font-family:'Playfair Display',serif;font-size:.95rem;font-weight:700;color:#fff;margin-bottom:10px}
+.cip-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(0,255,202,.06);font-size:.78rem}
+.cip-row:last-child{border-bottom:none}
+.cip-k{color:var(--muted)}
+.cip-v{color:var(--foam);font-weight:600}
+
+/* SIAGA */
+.siaga-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.siaga-card{background:var(--card-bg);border:1px solid var(--border);border-radius:18px;padding:18px;animation:fadeUp .4s ease both;transition:transform .2s}
+.siaga-card:hover{transform:translateY(-3px)}
+.siaga-lv{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:99px;font-size:.7rem;font-weight:700;margin-bottom:10px}
+.lv-merah{background:rgba(255,107,53,.2);color:var(--coral);border:1px solid rgba(255,107,53,.3)}
+.lv-kuning{background:rgba(255,209,102,.15);color:var(--sun);border:1px solid rgba(255,209,102,.25)}
+.lv-hijau{background:rgba(82,183,136,.15);color:var(--leaf);border:1px solid rgba(82,183,136,.25)}
+.siaga-title{font-size:.92rem;font-weight:700;color:#fff;margin-bottom:6px}
+.siaga-desc{font-size:.77rem;color:#9bbccc;line-height:1.55}
+.siaga-zone{font-size:.68rem;color:var(--muted);margin-top:8px}
+
+/* KOMUNITAS */
+.komunitas-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tip-card{background:rgba(45,106,79,.18);border:1px solid rgba(82,183,136,.18);border-radius:18px;padding:18px;transition:transform .25s,border-color .25s;animation:fadeUp .4s ease both}
+.tip-card:hover{transform:translateY(-3px);border-color:rgba(82,183,136,.38)}
+.tip-head{display:flex;align-items:center;gap:11px;margin-bottom:12px}
+.tip-ava{width:36px;height:36px;border-radius:50%;flex-shrink:0;background:linear-gradient(135deg,var(--mangrove),var(--sea));display:flex;align-items:center;justify-content:center;font-size:1rem}
+.tip-user{font-size:.84rem;font-weight:700;color:#fff}
+.tip-loc{font-size:.7rem;color:var(--muted);margin-top:1px}
+.tip-body{font-size:.8rem;color:#9dc5d5;line-height:1.6;font-style:italic}
+.tip-tag{display:inline-block;margin-top:10px;background:rgba(82,183,136,.15);color:var(--leaf);padding:3px 10px;border-radius:10px;font-size:.67rem;font-weight:700}
+
+/* NELAYAN TABLE */
+.fish-card{background:var(--card-bg);border:1px solid var(--border);border-radius:20px;padding:20px;overflow-x:auto;animation:fadeUp .4s ease both}
+table{width:100%;border-collapse:collapse;min-width:480px}
+thead th{font-size:.66rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--sky);text-align:left;padding:8px 12px;border-bottom:1px solid rgba(0,255,202,.1);font-weight:700}
+tbody td{padding:12px;font-size:.82rem;color:#c0d9e8;border-bottom:1px solid rgba(255,255,255,.04);vertical-align:middle}
+tbody tr:hover td{background:rgba(0,255,202,.03)}
+.prog-wrap{width:80px;height:6px;background:rgba(255,255,255,.09);border-radius:4px;overflow:hidden}
+.prog-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--sea),var(--foam))}
+
+/* FOOTER */
+footer{text-align:center;margin-top:60px;padding-top:22px;border-top:1px solid rgba(0,255,202,.08);color:var(--muted);font-size:.76rem;line-height:2}
+footer span{color:var(--foam);font-weight:600}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+
+@media(max-width:900px){
+  .hero,.tide-wrap,.map-wrap,.chat-section,.siaga-grid,.komunitas-grid{grid-template-columns:1fr}
+  .cond-grid{grid-template-columns:repeat(2,1fr)}
+  .w-temp{font-size:3.8rem}
+  #seaMap{height:260px}
+}
+@media(max-width:540px){
+  .cond-grid{grid-template-columns:1fr}
+  .logo-name{font-size:1.4rem}
+  .w-temp{font-size:3rem}
+}
+</style>
+</head>
+<body>
+
+<div id="bg">
+  <div class="stars"></div>
+  <div class="wave-wrap">
+    <svg class="wave-svg" viewBox="0 0 1440 160" preserveAspectRatio="none">
+      <path fill="rgba(0,255,202,0.07)" d="M0,80C180,130,360,30,540,80S900,130,1080,80S1350,30,1440,80V160H0Z"/>
+    </svg>
+    <svg class="wave-svg w2" viewBox="0 0 1440 160" preserveAspectRatio="none">
+      <path fill="rgba(5,191,219,0.06)" d="M0,100C240,50,480,140,720,100S1200,50,1440,100V160H0Z"/>
+    </svg>
+    <svg class="wave-svg w3" viewBox="0 0 1440 160" preserveAspectRatio="none">
+      <path fill="rgba(8,131,149,0.08)" d="M0,60C300,120,600,20,900,70S1260,120,1440,60V160H0Z"/>
+    </svg>
+  </div>
+</div>
+
+<div id="app">
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo">
+      <div class="logo-mark">🌊</div>
+      <div>
+        <div class="logo-name">LautKito</div>
+        <div class="logo-tagline">Portal Masyarakat Pesisir & Tropis</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="live-badge"><div class="pulse"></div> Data Langsung</div>
+      <div id="clock"></div>
+    </div>
+  </header>
+
+  <!-- NAV TABS -->
+  <div class="nav-tabs" id="navTabs">
+    <div class="tab active" data-tab="laut">🌊 Pantau Laut</div>
+    <div class="tab" data-tab="peta">🗺️ Peta Kondisi</div>
+    <div class="tab" data-tab="pasut">📈 Pasang Surut</div>
+    <div class="tab" data-tab="nelayan">🐟 Nelayan</div>
+    <div class="tab" data-tab="siaga">⚠️ Siaga Bencana</div>
+    <div class="tab" data-tab="chatbot">🤖 Abang Laut AI</div>
+    <div class="tab" data-tab="komunitas">🤝 Komunitas</div>
+  </div>
+
+  <!-- ═══ PANTAU LAUT ═══ -->
+  <div class="section visible" id="sec-laut">
+    <div class="hero">
+      <div class="weather-card">
+        <div class="w-zone">☁️ Cuaca Hari Ini</div>
+        <div class="w-city">Bengkulu, Bengkulu</div>
+        <div class="w-coord">3°47′LS, 102°15′BT · Samudera Hindia</div>
+        <div class="w-temp" id="wTemp">31°</div>
+        <div class="w-desc" id="wDesc">Cerah berawan, angin tenang</div>
+        <div class="w-metrics">
+          <div class="w-metric"><div class="label">Kelembaban</div><div class="val" id="wHumid">78%</div></div>
+          <div class="w-metric"><div class="label">Angin</div><div class="val" id="wWind">12 km/j</div></div>
+          <div class="w-metric"><div class="label">Visibilitas</div><div class="val">8 km</div></div>
+          <div class="w-metric"><div class="label">UV Index</div><div class="val">6 — Tinggi</div></div>
+        </div>
+      </div>
+      <div class="alert-card">
+        <div class="alert-head">⚠️ Peringatan Aktif</div>
+        <div class="alert-item">
+          <div class="ai-ico">🌊</div>
+          <div>
+            <div class="ai-title">Gelombang Sedang</div>
+            <div class="ai-desc">Ketinggian 1.5–2m di perairan selatan. Hati-hati untuk kapal kecil &lt;5GT.</div>
+          </div>
+        </div>
+        <div class="alert-item">
+          <div class="ai-ico">🌧️</div>
+          <div>
+            <div class="ai-title">Potensi Hujan Lebat</div>
+            <div class="ai-desc">Sore–malam hari di pesisir barat. Waspadai arus balik pantai.</div>
+          </div>
+        </div>
+        <div class="alert-item">
+          <div class="ai-ico">💨</div>
+          <div>
+            <div class="ai-title">Angin Kencang Lokal</div>
+            <div class="ai-desc">Hembusan 35–45 km/j di atas laut terbuka sekitar pukul 13:00–16:00.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-title">Kondisi Perairan Saat Ini</div>
+    <div class="cond-grid">
+      <div class="cond-card">
+        <span class="cc-icon">🌊</span>
+        <div class="cc-cat">Ombak</div>
+        <div class="cc-title">Tinggi Gelombang</div>
+        <div class="cc-val">1.8 m</div>
+        <div class="cc-desc">Gelombang sedang, aman untuk kapal besar. Kapal kecil harap waspada.</div>
+        <span class="cc-tag tag-warn">Sedang</span>
+      </div>
+      <div class="cond-card">
+        <span class="cc-icon">💨</span>
+        <div class="cc-cat">Angin Laut</div>
+        <div class="cc-title">Kecepatan Angin</div>
+        <div class="cc-val">14 kn</div>
+        <div class="cc-desc">Angin dari barat daya. Kecepatan sedang, arah stabil sepanjang hari.</div>
+        <span class="cc-tag tag-ok">Normal</span>
+      </div>
+      <div class="cond-card">
+        <span class="cc-icon">🌡️</span>
+        <div class="cc-cat">Suhu Air</div>
+        <div class="cc-title">Temperatur Laut</div>
+        <div class="cc-val">29°C</div>
+        <div class="cc-desc">Hangat, ideal untuk aktivitas budidaya dan tangkap ikan karang.</div>
+        <span class="cc-tag tag-ok">Ideal</span>
+      </div>
+      <div class="cond-card">
+        <span class="cc-icon">👁️</span>
+        <div class="cc-cat">Kejernihan</div>
+        <div class="cc-title">Visibilitas Bawah Air</div>
+        <div class="cc-val">6 m</div>
+        <div class="cc-desc">Cukup jernih untuk penyelaman dangkal dan snorkeling.</div>
+        <span class="cc-tag tag-ok">Cukup Baik</span>
+      </div>
+      <div class="cond-card">
+        <span class="cc-icon">🧪</span>
+        <div class="cc-cat">Kualitas Air</div>
+        <div class="cc-title">Salinitas & pH</div>
+        <div class="cc-val">32 ppt</div>
+        <div class="cc-desc">pH 8.1, salinitas normal. Kondisi baik untuk budidaya udang dan ikan.</div>
+        <span class="cc-tag tag-ok">Normal</span>
+      </div>
+      <div class="cond-card">
+        <span class="cc-icon">🧭</span>
+        <div class="cc-cat">Arus Laut</div>
+        <div class="cc-title">Kecepatan Arus</div>
+        <div class="cc-val">0.4 m/s</div>
+        <div class="cc-desc">Arus lemah ke arah utara. Aman untuk semua jenis aktivitas laut.</div>
+        <span class="cc-tag tag-ok">Lemah</span>
+      </div>
+    </div>
+
+    <div class="sec-title">Prakiraan 7 Hari</div>
+    <div class="forecast-row" id="forecastRow"></div>
+  </div>
+
+  <!-- ═══ PETA KONDISI ═══ -->
+  <div class="section" id="sec-peta">
+    <div class="sec-title">Peta Kondisi Laut Bengkulu</div>
+    <div class="map-wrap">
+      <div class="map-container">
+        <div class="map-header">
+          <div class="map-title">Perairan Bengkulu — Samudera Hindia Barat</div>
+          <select id="mapLayer" onchange="drawMap()" style="background:rgba(8,131,149,.3);border:1px solid var(--border);color:#c8dde8;padding:4px 10px;border-radius:8px;font-size:.75rem;outline:none;cursor:pointer">
+            <option value="gelombang">Tinggi Gelombang</option>
+            <option value="suhu">Suhu Air</option>
+            <option value="arus">Kecepatan Arus</option>
+            <option value="angin">Kecepatan Angin</option>
+          </select>
+        </div>
+        <div class="map-legend" id="mapLegend"></div>
+        <canvas id="seaMap"></canvas>
+        <div class="map-tip">Klik area peta untuk melihat detail kondisi titik tersebut</div>
+      </div>
+      <div class="map-info">
+        <div>
+          <div class="mi-title">Titik yang Dipilih</div>
+          <div class="mi-name" id="miName">Klik peta untuk memilih</div>
+        </div>
+        <div id="miStats">
+          <div class="mi-stat"><span class="mi-key">Gelombang</span><span class="mi-val">—</span></div>
+          <div class="mi-stat"><span class="mi-key">Suhu Air</span><span class="mi-val">—</span></div>
+          <div class="mi-stat"><span class="mi-key">Kecepatan Arus</span><span class="mi-val">—</span></div>
+          <div class="mi-stat"><span class="mi-key">Angin</span><span class="mi-val">—</span></div>
+          <div class="mi-stat"><span class="mi-key">Status</span><span class="mi-val">—</span></div>
+        </div>
+        <div style="margin-top:8px">
+          <div class="mi-title" style="margin-bottom:8px">Zona Tangkap Aktif</div>
+          <div style="display:flex;flex-direction:column;gap:6px" id="zonaList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ PASANG SURUT ═══ -->
+  <div class="section" id="sec-pasut">
+    <div class="sec-title">Data Pasang Surut Interaktif</div>
+    <div class="tide-wrap">
+      <div class="tide-card">
+        <div class="tide-label">Pasang Surut Hari Ini</div>
+        <div class="tide-title">Bengkulu — 27 April 2026</div>
+        <div class="tide-status-row">
+          <div>
+            <div style="font-size:.72rem;color:var(--muted);margin-bottom:2px">Ketinggian Sekarang</div>
+            <div class="tide-now" id="tideNow">1.2 m</div>
+          </div>
+          <div>
+            <div class="tide-badge" id="tideBadge">Pasang Naik</div>
+            <div style="font-size:.7rem;color:var(--muted);margin-top:4px;text-align:right" id="tideNext">Pasang max: 14:30</div>
+          </div>
+        </div>
+        <div class="tide-chart-wrap">
+          <canvas id="tideChart"></canvas>
+        </div>
+        <div class="tide-times" id="tideTimes"></div>
+      </div>
+      <div class="tide-card">
+        <div class="tide-label">Prediksi Minggu Ini</div>
+        <div class="tide-title">Kalender Pasang Surut</div>
+        <div class="tide-chart-wrap" style="height:220px">
+          <canvas id="tideWeekChart"></canvas>
+        </div>
+        <div style="margin-top:14px">
+          <div style="font-size:.7rem;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:1px">Rekomendasi Melaut</div>
+          <div style="display:flex;flex-direction:column;gap:6px" id="tideRecommend"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-title" style="margin-top:28px">Pilih Tanggal & Analisis</div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px;align-items:center">
+      <input type="date" id="tideDate" style="background:rgba(8,131,149,.25);border:1px solid var(--border);color:#daeaf4;padding:8px 14px;border-radius:10px;font-size:.85rem;outline:none;cursor:pointer" value="2026-04-27">
+      <button onclick="updateTideDate()" style="background:rgba(0,255,202,.15);border:1px solid rgba(0,255,202,.3);color:var(--foam);padding:8px 18px;border-radius:10px;cursor:pointer;font-size:.84rem;font-family:'DM Sans',sans-serif;transition:all .2s">Tampilkan Data</button>
+    </div>
+    <div class="tide-card" id="tideDayDetail" style="min-height:200px">
+      <canvas id="tideDayChart" style="height:180px"></canvas>
+    </div>
+  </div>
+
+  <!-- ═══ NELAYAN ═══ -->
+  <div class="section" id="sec-nelayan">
+    <div class="sec-title">Kalender & Info Tangkapan</div>
+    <div class="fish-card">
+      <table>
+        <thead>
+          <tr>
+            <th>Jenis Ikan</th>
+            <th>Musim Tangkap</th>
+            <th>Lokasi Terbaik</th>
+            <th>Harga Pasar</th>
+            <th>Potensi</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><b style="color:#fff">🐟 Tongkol</b></td><td>April – Juli</td><td>20–40 mil lepas pantai</td><td>Rp 22.000/kg</td><td><div class="prog-wrap"><div class="prog-fill" style="width:90%"></div></div></td></tr>
+          <tr><td><b style="color:#fff">🦐 Udang Windu</b></td><td>Maret – Mei</td><td>Muara sungai, mangrove</td><td>Rp 85.000/kg</td><td><div class="prog-wrap"><div class="prog-fill" style="width:80%"></div></div></td></tr>
+          <tr><td><b style="color:#fff">🐡 Kerapu</b></td><td>Sepanjang tahun</td><td>Karang 5–15 mil</td><td>Rp 75.000/kg</td><td><div class="prog-wrap"><div class="prog-fill" style="width:70%"></div></div></td></tr>
+          <tr><td><b style="color:#fff">🐠 Kakap Merah</b></td><td">Mei – Agustus</td><td>Perairan dalam 30+ mil</td><td>Rp 55.000/kg</td><td><div class="prog-wrap"><div class="prog-fill" style="width:65%"></div></div></td></tr>
+          <tr><td><b style="color:#fff">🦑 Cumi-cumi</b></td><td>Puncak: April</td><td>Dekat lampu kapal malam</td><td>Rp 45.000/kg</td><td><div class="prog-wrap"><div class="prog-fill" style="width:95%"></div></div></td></tr>
+          <tr><td><b style="color:#fff">🐟 Tenggiri</b></td><td>Mei – September</td><td>Selat & perairan terbuka</td><td>Rp 60.000/kg</td><td><div class="prog-wrap"><div class="prog-fill" style="width:75%"></div></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="sec-title" style="margin-top:28px">Tips Melaut Minggu Ini</div>
+    <div class="komunitas-grid">
+      <div class="cip-card">
+        <div class="cip-lbl">Waktu Optimal</div>
+        <div class="cip-title">Jadwal Melaut Terbaik</div>
+        <div class="cip-row"><span class="cip-k">Senin–Rabu</span><span class="cip-v">✅ Sangat aman</span></div>
+        <div class="cip-row"><span class="cip-k">Kamis</span><span class="cip-v">⚠️ Waspada sore</span></div>
+        <div class="cip-row"><span class="cip-k">Jumat–Sabtu</span><span class="cip-v">✅ Aman</span></div>
+        <div class="cip-row"><span class="cip-k">Minggu</span><span class="cip-v">⚠️ Gelombang sedang</span></div>
+      </div>
+      <div class="cip-card">
+        <div class="cip-lbl">Info Penting</div>
+        <div class="cip-title">Kondisi Khusus April</div>
+        <div class="cip-row"><span class="cip-k">Fase Bulan</span><span class="cip-v">Bulan purnama 30 Apr</span></div>
+        <div class="cip-row"><span class="cip-k">Pasang tertinggi</span><span class="cip-v">+2.4 m (28 Apr)</span></div>
+        <div class="cip-row"><span class="cip-k">Musim</span><span class="cip-v">Peralihan I → II</span></div>
+        <div class="cip-row"><span class="cip-k">Rekomendasi</span><span class="cip-v">Cumi & tongkol</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ SIAGA BENCANA ═══ -->
+  <div class="section" id="sec-siaga">
+    <div class="sec-title">Status Siaga Bencana</div>
+    <div style="background:rgba(255,107,53,.08);border:1px solid rgba(255,107,53,.2);border-radius:16px;padding:14px 18px;margin-bottom:20px;display:flex;align-items:center;gap:12px">
+      <span style="font-size:1.5rem">🚨</span>
+      <div>
+        <div style="font-size:.82rem;font-weight:700;color:var(--coral)">Status Terkini: SIAGA 2 — Gelombang Tinggi Lokal</div>
+        <div style="font-size:.74rem;color:#a8c4d4;margin-top:2px">Diperbarui 27 Apr 2026 pukul 06:00 WIB · Sumber: BMKG Bengkulu</div>
+      </div>
+    </div>
+    <div class="siaga-grid">
+      <div class="siaga-card">
+        <div class="siaga-lv lv-kuning">🌊 Siaga 2</div>
+        <div class="siaga-title">Gelombang Tinggi</div>
+        <div class="siaga-desc">Gelombang 1.5–2.5m di perairan selatan Bengkulu. Kapal &lt;5GT dilarang berlayar. Kapal 5–10GT waspada tinggi.</div>
+        <div class="siaga-zone">📍 Selat Bangka Selatan, Teluk Bengkulu</div>
+      </div>
+      <div class="siaga-card">
+        <div class="siaga-lv lv-hijau">☀️ Normal</div>
+        <div class="siaga-title">Risiko Tsunami</div>
+        <div class="siaga-desc">Tidak ada aktivitas seismik signifikan di zona subduksi Sunda. Pantau BMKG untuk pembaruan. Status aman.</div>
+        <div class="siaga-zone">📍 Seluruh wilayah pesisir Bengkulu</div>
+      </div>
+      <div class="siaga-card">
+        <div class="siaga-lv lv-kuning">🌧️ Siaga 2</div>
+        <div class="siaga-title">Curah Hujan Ekstrem</div>
+        <div class="siaga-desc">Potensi hujan lebat 80–100mm/hari di Bengkulu Tengah & Utara. Waspadai banjir rob di muara sungai.</div>
+        <div class="siaga-zone">📍 Bengkulu Utara, Mukomuko</div>
+      </div>
+      <div class="siaga-card">
+        <div class="siaga-lv lv-merah">💨 Siaga 1</div>
+        <div class="siaga-title">Angin Kencang</div>
+        <div class="siaga-desc">Angin kencang 40–60 km/j di laut terbuka antara pukul 12:00–17:00. Nelayan diminta kembali ke dermaga sebelum tengah hari.</div>
+        <div class="siaga-zone">📍 Perairan &gt;30 mil dari pantai</div>
+      </div>
+      <div class="siaga-card">
+        <div class="siaga-lv lv-hijau">🏖️ Normal</div>
+        <div class="siaga-title">Abrasi Pantai</div>
+        <div class="siaga-desc">Tidak ada peringatan abrasi aktif. Pemantauan rutin di titik-titik rawan tetap dilakukan oleh dinas terkait.</div>
+        <div class="siaga-zone">📍 Pantai Panjang, Tapak Paderi</div>
+      </div>
+      <div class="siaga-card">
+        <div class="siaga-lv lv-hijau">🌿 Normal</div>
+        <div class="siaga-title">El Niño / La Niña</div>
+        <div class="siaga-desc">Kondisi ENSO netral. Tidak ada gangguan iklim besar. Musim peralihan berjalan normal sesuai pola tahunan.</div>
+        <div class="siaga-zone">📍 Seluruh wilayah Bengkulu</div>
+      </div>
+    </div>
+    <div style="margin-top:20px;padding:14px 18px;background:rgba(8,131,149,.12);border:1px solid var(--border);border-radius:14px;font-size:.78rem;color:#89acbe;line-height:1.7">
+      <strong style="color:var(--sky)">Kontak Darurat Laut:</strong> BASARNAS Bengkulu: <strong style="color:#fff">0736-21111</strong> · BMKG Bengkulu: <strong style="color:#fff">0736-51232</strong> · SAR Laut: <strong style="color:#fff">115</strong>
+    </div>
+  </div>
+
+  <!-- ═══ CHATBOT ═══ -->
+  <div class="section" id="sec-chatbot">
+    <div class="sec-title">Abang Laut — Asisten AI LautKito</div>
+    <div class="chat-section">
+      <div class="chat-wrap">
+        <div class="chat-header">
+          <div class="chat-ava">🌊</div>
+          <div>
+            <div class="chat-hname">Abang Laut</div>
+            <div class="chat-hsub">Cuaca · Laut · Info Nelayan Bengkulu</div>
+          </div>
+          <div class="chat-dot"></div>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+          <div class="cmsg bot">
+            <div class="cmsg-ava bot">🤖</div>
+            <div class="cmsg-bubble">Halo kawan pesisir! Saya <strong>Abang Laut</strong>, asisten AI LautKito. Tanya saja soal cuaca, kondisi laut, waktu melaut, ikan musiman, atau siaga bencana di Bengkulu. Siap bantu! 🎣</div>
+          </div>
+        </div>
+        <div class="chat-chips" id="chatChips">
+          <div class="chip" onclick="sendChip(this)">Cuaca hari ini?</div>
+          <div class="chip" onclick="sendChip(this)">Kapan aman melaut?</div>
+          <div class="chip" onclick="sendChip(this)">Ikan musim April?</div>
+          <div class="chip" onclick="sendChip(this)">Gelombang besok?</div>
+          <div class="chip" onclick="sendChip(this)">Tips hemat solar?</div>
+        </div>
+        <div class="chat-input-row">
+          <textarea class="chat-input" id="chatInput" placeholder="Tanya soal laut, cuaca, nelayan..." rows="1"
+            onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat()}"
+            oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'"></textarea>
+          <button class="chat-send" id="chatSend" onclick="sendChat()">➤</button>
+        </div>
+      </div>
+      <div class="chat-info-panel">
+        <div class="cip-card">
+          <div class="cip-lbl">Kondisi Sekarang</div>
+          <div class="cip-title">Bengkulu — Live</div>
+          <div class="cip-row"><span class="cip-k">Cuaca</span><span class="cip-v">Berawan, 31°C</span></div>
+          <div class="cip-row"><span class="cip-k">Gelombang</span><span class="cip-v">1.8 m — Sedang</span></div>
+          <div class="cip-row"><span class="cip-k">Angin</span><span class="cip-v">14 kn — Barat Daya</span></div>
+          <div class="cip-row"><span class="cip-k">Pasang</span><span class="cip-v">Naik — 1.2 m</span></div>
+          <div class="cip-row"><span class="cip-k">Status Melaut</span><span class="cip-v" style="color:var(--sun)">⚠️ Hati-hati</span></div>
+        </div>
+        <div class="cip-card">
+          <div class="cip-lbl">Abang Laut Bisa Bantu</div>
+          <div class="cip-title">Topik Pertanyaan</div>
+          <div class="cip-row"><span class="cip-k">🌤️ Cuaca & iklim</span><span class="cip-v">✓</span></div>
+          <div class="cip-row"><span class="cip-k">🌊 Kondisi laut</span><span class="cip-v">✓</span></div>
+          <div class="cip-row"><span class="cip-k">🐟 Ikan & musim</span><span class="cip-v">✓</span></div>
+          <div class="cip-row"><span class="cip-k">⚠️ Siaga bencana</span><span class="cip-v">✓</span></div>
+          <div class="cip-row"><span class="cip-k">💡 Tips nelayan</span><span class="cip-v">✓</span></div>
+        </div>
+        <div class="cip-card">
+          <div class="cip-lbl">Ikan Sedang Musim</div>
+          <div class="cip-title">Rekomendasi April</div>
+          <div class="cip-row"><span class="cip-k">🦑 Cumi-cumi</span><span class="cip-v" style="color:var(--leaf)">Puncak musim</span></div>
+          <div class="cip-row"><span class="cip-k">🐟 Tongkol</span><span class="cip-v" style="color:var(--leaf)">Musim bagus</span></div>
+          <div class="cip-row"><span class="cip-k">🦐 Udang windu</span><span class="cip-v" style="color:var(--sun)">Akhir musim</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ KOMUNITAS ═══ -->
+  <div class="section" id="sec-komunitas">
+    <div class="sec-title">Tips & Cerita Komunitas Nelayan</div>
+    <div class="komunitas-grid">
+      <div class="tip-card">
+        <div class="tip-head">
+          <div class="tip-ava">🧑</div>
+          <div>
+            <div class="tip-user">Pak Rustam</div>
+            <div class="tip-loc">📍 Tapak Paderi, Bengkulu</div>
+          </div>
+        </div>
+        <div class="tip-body">"Kalau bulan purnama tiba, cumi-cumi berkumpul di sekitar cahaya kapal. Berangkat jam 8 malam, bawa lampu sorot 2000 watt, hasil bisa 3x lipat dari hari biasa."</div>
+        <span class="tip-tag">🦑 Cumi-cumi</span>
+      </div>
+      <div class="tip-card">
+        <div class="tip-head">
+          <div class="tip-ava">👩</div>
+          <div>
+            <div class="tip-user">Bu Sari</div>
+            <div class="tip-loc">📍 Muara Bangkahulu</div>
+          </div>
+        </div>
+        <div class="tip-body">"Udang windu banyak di muara setelah hujan lebat 2 hari berturut-turut. Airnya agak keruh tapi udangnya naik ke permukaan. Pagi-pagi sebelum matahari naik paling bagus."</div>
+        <span class="tip-tag">🦐 Udang</span>
+      </div>
+      <div class="tip-card">
+        <div class="tip-head">
+          <div class="tip-ava">🧔</div>
+          <div>
+            <div class="tip-user">Kang Dedi</div>
+            <div class="tip-loc">📍 Pulau Tikus, Bengkulu</div>
+          </div>
+        </div>
+        <div class="tip-body">"Hemat solar pakai teknik drift—matikan mesin saat di spot, biarkan arus bawa kapal pelan. Konsumsi solar bisa turun 30–40% tanpa mengurangi hasil tangkap."</div>
+        <span class="tip-tag">⛽ Hemat Solar</span>
+      </div>
+      <div class="tip-card">
+        <div class="tip-head">
+          <div class="tip-ava">👴</div>
+          <div>
+            <div class="tip-user">Mbah Karno</div>
+            <div class="tip-loc">📍 Lais, Bengkulu Utara</div>
+          </div>
+        </div>
+        <div class="tip-body">"Tongkol banyak di sekitar arus pertemuan, kalau lihat burung laut berputar-putar di satu titik itu pertanda ada ikan besar menggiring umpan. Itu tanda paling terpercaya."</div>
+        <span class="tip-tag">🐟 Tongkol</span>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div>Data cuaca bersumber dari <span>BMKG</span> · Prakiraan laut dari <span>BRIN & PusAir</span></div>
+    <div>🌊 <span>LautKito</span> — Portal Masyarakat Pesisir & Tropis Indonesia</div>
+    <div style="margin-top:4px;font-size:.7rem">Dibuat dengan ❤️ untuk nelayan Bengkulu</div>
+  </footer>
+
+</div>
+
+<script>
+/* ═══ CLOCK ═══ */
+function updateClock(){
+  const now=new Date();
+  document.getElementById('clock').innerHTML=
+    now.toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short'})+
+    '<br>'+now.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+' WIB';
+}
+setInterval(updateClock,1000);updateClock();
+
+/* ═══ TABS ═══ */
+document.querySelectorAll('.tab').forEach(t=>{
+  t.addEventListener('click',()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(x=>x.classList.remove('visible'));
+    t.classList.add('active');
+    document.getElementById('sec-'+t.dataset.tab).classList.add('visible');
+    if(t.dataset.tab==='peta')setTimeout(()=>drawMap(),100);
+    if(t.dataset.tab==='pasut')setTimeout(()=>initTideCharts(),100);
+  });
+});
+
+/* ═══ FORECAST ═══ */
+const days=['Sen','Sel','Rab','Kam','Jum','Sab','Min'];
+const icons=['🌤️','⛅','🌧️','⛅','☀️','🌤️','🌧️'];
+const temps=[31,30,28,29,32,31,29];
+const rains=['10%','30%','80%','25%','5%','15%','70%'];
+const waves=['1.5m','1.8m','2.2m','1.6m','1.2m','1.4m','2.0m'];
+const fcRow=document.getElementById('forecastRow');
+days.forEach((d,i)=>{
+  const el=document.createElement('div');
+  el.className='fc-item';
+  el.innerHTML=`<div class="fc-day">${d}</div><div class="fc-icon">${icons[i]}</div><div class="fc-temp">${temps[i]}°</div><div class="fc-rain">🌧 ${rains[i]}</div><div class="fc-wave">🌊 ${waves[i]}</div>`;
+  fcRow.appendChild(el);
+});
+
+/* ═══ SEA MAP ═══ */
+const mapPoints=[
+  {name:'Teluk Bengkulu',x:.3,y:.45,wave:1.2,temp:29,current:0.3,wind:12,status:'Aman'},
+  {name:'Pantai Panjang',x:.25,y:.55,wave:1.4,temp:29,current:0.4,wind:14,status:'Aman'},
+  {name:'Pulau Tikus',x:.2,y:.38,wave:1.6,temp:28,current:0.5,wind:15,status:'Sedang'},
+  {name:'Muara Bangkahulu',x:.35,y:.5,wave:1.0,temp:30,current:0.2,wind:10,status:'Aman'},
+  {name:'Laut Dalam Barat',x:.08,y:.35,wave:2.4,temp:27,current:0.9,wind:22,status:'Waspada'},
+  {name:'Perairan Selatan',x:.22,y:.7,wave:2.1,temp:28,current:0.7,wind:20,status:'Waspada'},
+  {name:'Perairan Utara',x:.32,y:.2,wave:1.3,temp:29,current:0.35,wind:13,status:'Aman'},
+  {name:'Zona Karang Selatan',x:.38,y:.65,wave:1.5,temp:29,current:0.45,wind:16,status:'Sedang'},
+  {name:'Perairan Mukomuko',x:.45,y:.15,wave:1.1,temp:30,current:0.3,wind:11,status:'Aman'},
+];
+
+const zonaData=[
+  {name:'Zona A — Teluk Bengkulu',dist:'5–15 mil',status:'ok',fish:'Cumi, Udang'},
+  {name:'Zona B — Pulau Tikus',dist:'20–30 mil',status:'warn',fish:'Tongkol, Cumi'},
+  {name:'Zona C — Laut Dalam',dist:'40+ mil',status:'bad',fish:'Tidak Dianjurkan'},
+];
+const zl=document.getElementById('zonaList');
+zonaData.forEach(z=>{
+  const col=z.status==='ok'?'var(--leaf)':z.status==='warn'?'var(--sun)':'var(--coral)';
+  zl.innerHTML+=`<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:rgba(8,131,149,.15);border-radius:8px;font-size:.75rem"><div><div style="color:#fff;font-weight:600">${z.name}</div><div style="color:var(--muted);font-size:.68rem">${z.dist} · ${z.fish}</div></div><span style="color:${col};font-weight:700;font-size:.7rem">${z.status==='ok'?'✅ Aman':z.status==='warn'?'⚠️ Hati-hati':'🚫 Bahaya'}</span></div>`;
+});
+
+function getColor(layer,pt){
+  if(layer==='gelombang'){
+    if(pt.wave<1.5)return'rgba(0,255,202,0.7)';
+    if(pt.wave<2.0)return'rgba(255,209,102,0.7)';
+    return'rgba(255,107,53,0.8)';
+  }
+  if(layer==='suhu'){
+    if(pt.temp>=30)return'rgba(255,107,53,0.7)';
+    if(pt.temp>=28)return'rgba(255,209,102,0.65)';
+    return'rgba(5,191,219,0.7)';
+  }
+  if(layer==='arus'){
+    if(pt.current<0.4)return'rgba(82,183,136,0.7)';
+    if(pt.current<0.7)return'rgba(255,209,102,0.65)';
+    return'rgba(255,107,53,0.75)';
+  }
+  if(pt.wind<15)return'rgba(0,255,202,0.7)';
+  if(pt.wind<20)return'rgba(255,209,102,0.65)';
+  return'rgba(255,107,53,0.75)';
+}
+
+function getValue(layer,pt){
+  if(layer==='gelombang')return pt.wave.toFixed(1)+' m';
+  if(layer==='suhu')return pt.temp+'°C';
+  if(layer==='arus')return pt.current.toFixed(1)+' m/s';
+  return pt.wind+' km/j';
+}
+
+function drawMap(){
+  const canvas=document.getElementById('seaMap');
+  if(!canvas)return;
+  const layer=document.getElementById('mapLayer').value;
+  const W=canvas.offsetWidth||680,H=340;
+  canvas.width=W;canvas.height=H;
+  const ctx=canvas.getContext('2d');
+
+  ctx.fillStyle='#071e2e';ctx.fillRect(0,0,W,H);
+
+  // Grid
+  ctx.strokeStyle='rgba(0,255,202,0.06)';ctx.lineWidth=1;
+  for(let i=0;i<10;i++){ctx.beginPath();ctx.moveTo(i*W/10,0);ctx.lineTo(i*W/10,H);ctx.stroke();}
+  for(let i=0;i<6;i++){ctx.beginPath();ctx.moveTo(0,i*H/6);ctx.lineTo(W,i*H/6);ctx.stroke();}
+
+  // Land mass (simplified Bengkulu coast)
+  ctx.beginPath();
+  ctx.moveTo(W*.55,0);ctx.lineTo(W*.58,H*.2);ctx.lineTo(W*.62,H*.35);
+  ctx.lineTo(W*.6,H*.5);ctx.lineTo(W*.65,H*.7);ctx.lineTo(W*.6,H);
+  ctx.lineTo(W,H);ctx.lineTo(W,0);ctx.closePath();
+  ctx.fillStyle='rgba(45,106,79,0.35)';ctx.fill();
+  ctx.strokeStyle='rgba(82,183,136,0.4)';ctx.lineWidth=1.5;ctx.stroke();
+
+  // Land label
+  ctx.fillStyle='rgba(82,183,136,0.7)';ctx.font='bold 11px DM Sans,sans-serif';ctx.textAlign='center';
+  ctx.fillText('BENGKULU',W*.78,H*.5);
+
+  // Compass
+  const cx=W-.04*W,cy=.06*H;
+  ctx.fillStyle='rgba(0,255,202,0.5)';ctx.font='10px sans-serif';ctx.textAlign='center';
+  ctx.fillText('U',cx,cy-10);ctx.fillText('S',cx,cy+16);ctx.fillText('B',cx+16,cy+3);ctx.fillText('T',cx-16,cy+3);
+  ctx.beginPath();ctx.moveTo(cx,cy-6);ctx.lineTo(cx+2,cy);ctx.lineTo(cx,cy+6);ctx.lineTo(cx-2,cy);ctx.closePath();
+  ctx.fillStyle='rgba(0,255,202,0.6)';ctx.fill();
+
+  // Scale
+  ctx.fillStyle='rgba(100,160,180,0.7)';ctx.font='10px DM Sans';ctx.textAlign='left';
+  ctx.fillText('0  20  40 mil',12,H-10);
+
+  // Heatmap blobs
+  mapPoints.forEach(pt=>{
+    const px=pt.x*W,py=pt.y*H,r=Math.min(W,H)*.09;
+    const grad=ctx.createRadialGradient(px,py,0,px,py,r);
+    const col=getColor(layer,pt);
+    grad.addColorStop(0,col);
+    grad.addColorStop(1,'transparent');
+    ctx.beginPath();ctx.arc(px,py,r,0,Math.PI*2);
+    ctx.fillStyle=grad;ctx.fill();
+  });
+
+  // Points
+  mapPoints.forEach(pt=>{
+    const px=pt.x*W,py=pt.y*H;
+    ctx.beginPath();ctx.arc(px,py,5,0,Math.PI*2);
+    ctx.fillStyle=getColor(layer,pt).replace('0.7','1').replace('0.8','1').replace('0.65','1').replace('0.75','1');
+    ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,0.3)';ctx.lineWidth=1;ctx.stroke();
+    ctx.fillStyle='rgba(200,220,235,0.85)';ctx.font='10px DM Sans,sans-serif';ctx.textAlign='center';
+    ctx.fillText(getValue(layer,pt),px,py-10);
+  });
+
+  // Legend
+  const legends={
+    gelombang:[{c:'rgba(0,255,202,0.85)',l:'< 1.5m Aman'},{c:'rgba(255,209,102,0.85)',l:'1.5–2m Sedang'},{c:'rgba(255,107,53,0.9)',l:'> 2m Waspada'}],
+    suhu:[{c:'rgba(5,191,219,0.85)',l:'< 28°C Dingin'},{c:'rgba(255,209,102,0.85)',l:'28–30°C Normal'},{c:'rgba(255,107,53,0.85)',l:'> 30°C Hangat'}],
+    arus:[{c:'rgba(82,183,136,0.85)',l:'< 0.4 Lemah'},{c:'rgba(255,209,102,0.85)',l:'0.4–0.7 Sedang'},{c:'rgba(255,107,53,0.85)',l:'> 0.7 Kuat'}],
+    angin:[{c:'rgba(0,255,202,0.85)',l:'< 15 km/j'},{c:'rgba(255,209,102,0.85)',l:'15–20 km/j'},{c:'rgba(255,107,53,0.85)',l:'> 20 km/j'}],
+  };
+  const ml=document.getElementById('mapLegend');
+  ml.innerHTML=legends[layer].map(l=>`<div class="leg-item"><div class="leg-dot" style="background:${l.c}"></div>${l.l}</div>`).join('');
+
+  // Click handler
+  canvas.onclick=(e)=>{
+    const rect=canvas.getBoundingClientRect();
+    const mx=(e.clientX-rect.left)/rect.width;
+    const my=(e.clientY-rect.top)/rect.height;
+    let best=null,bd=9999;
+    mapPoints.forEach(pt=>{
+      const d=Math.hypot(pt.x-mx,pt.y-my);
+      if(d<bd){bd=d;best=pt;}
+    });
+    if(best&&bd<.15){
+      document.getElementById('miName').textContent=best.name;
+      document.getElementById('miStats').innerHTML=`
+        <div class="mi-stat"><span class="mi-key">Gelombang</span><span class="mi-val">${best.wave.toFixed(1)} m</span></div>
+        <div class="mi-stat"><span class="mi-key">Suhu Air</span><span class="mi-val">${best.temp}°C</span></div>
+        <div class="mi-stat"><span class="mi-key">Kecepatan Arus</span><span class="mi-val">${best.current.toFixed(1)} m/s</span></div>
+        <div class="mi-stat"><span class="mi-key">Angin</span><span class="mi-val">${best.wind} km/j</span></div>
+        <div class="mi-stat"><span class="mi-key">Status</span><span class="mi-val" style="color:${best.status==='Aman'?'var(--leaf)':best.status==='Sedang'?'var(--sun)':'var(--coral)'}">${best.status==='Aman'?'✅':best.status==='Sedang'?'⚠️':'🚫'} ${best.status}</span></div>`;
+    }
+  };
+}
+
+/* ═══ TIDE CHARTS ═══ */
+let tideChartInst=null,tideWeekInst=null,tideDayInst=null;
+
+function genTideData(offset=0){
+  const hrs=[];const vals=[];
+  for(let h=0;h<=24;h++){
+    hrs.push(h+':00');
+    const v=1.2+1.1*Math.sin((h-offset)*Math.PI/6.2)+0.3*Math.sin((h-offset)*Math.PI/3.1)+0.1*(Math.random()-.5);
+    vals.push(Math.max(0.1,parseFloat(v.toFixed(2))));
+  }
+  return{hrs,vals};
+}
+
+function initTideCharts(){
+  if(tideChartInst){tideChartInst.destroy();tideChartInst=null;}
+  if(tideWeekInst){tideWeekInst.destroy();tideWeekInst=null;}
+
+  const td=genTideData(2);
+  const now=new Date().getHours();
+  const curVal=td.vals[now];
+  document.getElementById('tideNow').textContent=curVal.toFixed(1)+' m';
+  const rising=td.vals[now]<td.vals[Math.min(now+1,24)];
+  document.getElementById('tideBadge').textContent=rising?'Pasang Naik':'Surut Turun';
+  document.getElementById('tideNext').textContent=rising?'Pasang max: 14:30':'Surut min: 20:15';
+
+  // Tide times
+  const peaks=[{l:'Surut Min',t:'02:15',h:'0.3m'},{l:'Pasang Max',t:'08:45',h:'2.3m'},{l:'Surut Min',t:'14:30',h:'0.4m'},{l:'Pasang Max',t:'20:00',h:'2.1m'}];
+  document.getElementById('tideTimes').innerHTML=peaks.map(p=>`<div class="tt-item"><div class="tt-lbl">${p.l}</div><div class="tt-time">${p.t}</div><div class="tt-h">${p.h}</div></div>`).join('');
+
+  // Recommendations
+  const recs=[
+    {day:'Senin 27',go:'✅ 05:00–11:00',note:'Pasang ideal'},
+    {day:'Selasa 28',go:'✅ 06:00–12:00',note:'Ombak tenang'},
+    {day:'Rabu 29',go:'⚠️ Pagi saja',note:'Sore berawan'},
+    {day:'Kamis 30',go:'✅ 05:30–13:00',note:'Kondisi baik'},
+  ];
+  document.getElementById('tideRecommend').innerHTML=recs.map(r=>`<div style="display:flex;justify-content:space-between;padding:6px 10px;background:rgba(8,131,149,.15);border-radius:8px;font-size:.75rem"><span style="color:#fff;font-weight:600">${r.day}</span><span style="color:var(--foam)">${r.go}</span><span style="color:var(--muted)">${r.note}</span></div>`).join('');
+
+  const tCfg={
+    type:'line',
+    data:{
+      labels:td.hrs,
+      datasets:[{
+        label:'Ketinggian Air (m)',
+        data:td.vals,
+        borderColor:'rgba(0,255,202,0.8)',
+        backgroundColor:'rgba(0,255,202,0.06)',
+        borderWidth:2,
+        fill:true,
+        tension:0.4,
+        pointRadius:0,
+        pointHoverRadius:4,
+        pointHoverBackgroundColor:'rgba(0,255,202,1)',
+      }]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.parsed.y.toFixed(2)+' m'}}},
+      scales:{
+        x:{ticks:{color:'rgba(100,160,180,.6)',font:{size:10},maxTicksLimit:8},grid:{color:'rgba(255,255,255,.04)'}},
+        y:{ticks:{color:'rgba(100,160,180,.6)',font:{size:10},callback:v=>v.toFixed(1)+'m'},grid:{color:'rgba(255,255,255,.04)'},min:0,max:2.8}
+      }
+    }
+  };
+  tideChartInst=new Chart(document.getElementById('tideChart'),tCfg);
+
+  // Week chart
+  const wDays=['Sen','Sel','Rab','Kam','Jum','Sab','Min'];
+  const wMax=[2.3,2.4,2.1,2.5,2.2,2.0,2.3];
+  const wMin=[0.3,0.2,0.4,0.2,0.3,0.5,0.3];
+  tideWeekInst=new Chart(document.getElementById('tideWeekChart'),{
+    type:'bar',
+    data:{
+      labels:wDays,
+      datasets:[
+        {label:'Pasang Max',data:wMax,backgroundColor:'rgba(0,255,202,0.25)',borderColor:'rgba(0,255,202,0.6)',borderWidth:1.5,borderRadius:4},
+        {label:'Surut Min',data:wMin,backgroundColor:'rgba(5,191,219,0.15)',borderColor:'rgba(5,191,219,0.4)',borderWidth:1.5,borderRadius:4},
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{labels:{color:'rgba(150,190,210,.8)',font:{size:11},boxWidth:12}}},
+      scales:{
+        x:{ticks:{color:'rgba(100,160,180,.7)',font:{size:11}},grid:{display:false}},
+        y:{ticks:{color:'rgba(100,160,180,.7)',font:{size:11},callback:v=>v.toFixed(1)+'m'},grid:{color:'rgba(255,255,255,.04)'},min:0,max:3}
+      }
+    }
+  });
+
+  updateTideDay();
+}
+
+function updateTideDate(){updateTideDay();}
+function updateTideDay(){
+  if(tideDayInst){tideDayInst.destroy();tideDayInst=null;}
+  const offset=Math.random()*3;
+  const td=genTideData(offset);
+  tideDayInst=new Chart(document.getElementById('tideDayChart'),{
+    type:'line',
+    data:{
+      labels:td.hrs,
+      datasets:[{
+        label:'Pasang Surut',data:td.vals,
+        borderColor:'rgba(5,191,219,0.8)',
+        backgroundColor:'rgba(5,191,219,0.07)',
+        borderWidth:2,fill:true,tension:0.4,
+        pointRadius:0,pointHoverRadius:4,
+      }]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.parsed.y.toFixed(2)+' m'}}},
+      scales:{
+        x:{ticks:{color:'rgba(100,160,180,.6)',font:{size:10},maxTicksLimit:8},grid:{color:'rgba(255,255,255,.04)'}},
+        y:{ticks:{color:'rgba(100,160,180,.6)',font:{size:10},callback:v=>v.toFixed(1)+'m'},grid:{color:'rgba(255,255,255,.04)'},min:0,max:2.8}
+      }
+    }
+  });
+}
+
+/* ═══ CHATBOT ═══ */
+const SYSTEM=`Kamu adalah "Abang Laut", asisten AI untuk portal LautKito — portal cuaca dan informasi bagi masyarakat nelayan pesisir dan tropis Indonesia, khususnya Bengkulu.
+
+Kepribadian: ramah, hangat, seperti orang lokal pesisir berpengalaman. Gunakan bahasa Indonesia santai tapi informatif. Jawaban singkat dan to the point. Gunakan emoji laut sesekali.
+
+Konteks kondisi terkini di Bengkulu (27 April 2026):
+- Cuaca: Berawan, 31°C, kelembaban 78%
+- Gelombang: 1.8m (sedang)
+- Angin: 14 knot dari barat daya
+- Pasang: naik, saat ini 1.2m
+- Status melaut: hati-hati untuk kapal kecil
+- Ikan musim: cumi-cumi (puncak), tongkol (bagus), udang windu (akhir musim)
+
+Fokus topik: cuaca pesisir, kondisi laut Bengkulu, waktu melaut, ikan musiman, keselamatan nelayan, pertanian pesisir, siaga bencana.`;
+
+let chatHistory=[];
+let chatLoading=false;
+
+function getTime(){return new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});}
+
+function appendChatMsg(role,text){
+  const box=document.getElementById('chatMessages');
+  const isBot=role==='bot';
+  const div=document.createElement('div');
+  div.className='cmsg '+role;
+  div.innerHTML=`<div class="cmsg-ava ${isBot?'bot':'usr'}">${isBot?'🤖':'🧑'}</div><div><div class="cmsg-bubble">${text.replace(/\n/g,'<br>')}</div><div style="font-size:10px;color:rgba(100,160,180,.5);margin-top:3px;${isBot?'':'text-align:right'}">${getTime()}</div></div>`;
+  box.appendChild(div);
+  box.scrollTop=box.scrollHeight;
+}
+
+function showTyping(){
+  const box=document.getElementById('chatMessages');
+  const div=document.createElement('div');
+  div.className='cmsg bot';div.id='chatTyping';
+  div.innerHTML=`<div class="cmsg-ava bot">🤖</div><div class="cmsg-bubble"><div class="typing-dots"><span></span><span></span><span></span></div></div>`;
+  box.appendChild(div);box.scrollTop=box.scrollHeight;
+}
+
+async function sendChat(){
+  const input=document.getElementById('chatInput');
+  const text=input.value.trim();
+  if(!text||chatLoading)return;
+  chatLoading=true;
+  document.getElementById('chatSend').disabled=true;
+  document.getElementById('chatChips').style.display='none';
+  input.value='';input.style.height='auto';
+  appendChatMsg('user',text);
+  chatHistory.push({role:'user',content:text});
+  showTyping();
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:SYSTEM,messages:chatHistory})
+    });
+    const data=await res.json();
+    document.getElementById('chatTyping')?.remove();
+    const reply=data.content?.[0]?.text||'Maaf, sinyal terputus. Coba lagi ya!';
+    appendChatMsg('bot',reply);
+    chatHistory.push({role:'assistant',content:reply});
+  }catch(e){
+    document.getElementById('chatTyping')?.remove();
+    appendChatMsg('bot','Waduh, sinyal lagi putus! Coba lagi ya 🌊');
+  }
+  chatLoading=false;
+  document.getElementById('chatSend').disabled=false;
+}
+
+function sendChip(el){
+  document.getElementById('chatInput').value=el.textContent;
+  sendChat();
+}
+</script>
+</body>
+</html>
